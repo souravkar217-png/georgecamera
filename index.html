@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Fun Camera App</title>
+
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    overflow-x:hidden;
+    background:
+    radial-gradient(circle at top left,#0ea5e9 0%,transparent 25%),
+    radial-gradient(circle at bottom right,#9333ea 0%,transparent 25%),
+    linear-gradient(135deg,#020617,#0f172a,#111827);
+    color:white;
+}
+
+.app{
+    width:100%;
+    max-width:1200px;
+    border-radius:35px;
+    overflow:hidden;
+    backdrop-filter:blur(20px);
+    background:rgba(15,23,42,0.75);
+    border:1px solid rgba(255,255,255,0.1);
+    box-shadow:
+    0 0 40px rgba(14,165,233,0.2),
+    0 0 80px rgba(147,51,234,0.15);
+    animation:fadeIn 1s ease;
+}
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform:translateY(30px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.header{
+    position:relative;
+    padding:30px 20px;
+    text-align:center;
+    background:linear-gradient(135deg,
+    rgba(14,165,233,0.15),
+    rgba(147,51,234,0.15));
+    border-bottom:1px solid rgba(255,255,255,0.08);
+}
+
+.header::after{
+    content:"";
+    position:absolute;
+    width:200px;
+    height:200px;
+    background:#0ea5e9;
+    filter:blur(120px);
+    opacity:0.25;
+    top:-80px;
+    left:-50px;
+}
+
+.header h1{
+    font-size:42px;
+    font-weight:700;
+    background:linear-gradient(to right,#38bdf8,#c084fc);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    letter-spacing:2px;
+    position:relative;
+    z-index:2;
+}
+
+.header p{
+    margin-top:10px;
+    font-size:15px;
+    color:#cbd5e1;
+    position:relative;
+    z-index:2;
+}
+
+.camera-container{
+    position:relative;
+    margin:20px;
+    border-radius:25px;
+    overflow:hidden;
+    border:2px solid rgba(255,255,255,0.08);
+    background:black;
+    box-shadow:
+    0 0 30px rgba(0,0,0,0.5),
+    0 0 20px rgba(14,165,233,0.15);
+}
+
+video,
+canvas{
+    width:100%;
+    display:block;
+}
+
+.controls{
+    padding:25px;
+}
+
+.effect-name{
+    text-align:center;
+    font-size:24px;
+    font-weight:600;
+    margin-bottom:25px;
+    color:#facc15;
+    text-shadow:0 0 15px rgba(250,204,21,0.4);
+}
+
+.effects{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:16px;
+}
+
+button{
+    position:relative;
+    overflow:hidden;
+    border:none;
+    padding:15px;
+    border-radius:18px;
+    cursor:pointer;
+    color:white;
+    font-size:14px;
+    font-weight:600;
+    transition:0.35s;
+    background:linear-gradient(135deg,#0ea5e9,#2563eb);
+    box-shadow:
+    0 6px 15px rgba(14,165,233,0.3);
+}
+
+button::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:-100%;
+    width:100%;
+    height:100%;
+    background:rgba(255,255,255,0.25);
+    transition:0.5s;
+}
+
+button:hover::before{
+    left:100%;
+}
+
+button:hover{
+    transform:translateY(-5px) scale(1.03);
+    box-shadow:
+    0 10px 25px rgba(14,165,233,0.5);
+}
+
+button:active{
+    transform:scale(0.95);
+}
+
+/* OLD .capture CSS DELETE KORE ETA BOSAO */
+
+.capture{
+    background:linear-gradient(135deg,#facc15,#f97316);
+    color:#100827;
+    font-size:16px;
+    font-weight:700;
+    letter-spacing:1px;
+    border:2px solid rgba(255,255,255,0.4);
+    box-shadow:
+    0 0 15px rgba(250,204,21,0.6),
+    0 0 35px rgba(249,115,22,0.5);
+    animation:captureGlow 2s infinite alternate;
+}
+
+.capture:hover{
+    transform:translateY(-6px) scale(1.08);
+    background:linear-gradient(135deg,#fde047,#fb923c);
+    box-shadow:
+    0 0 25px rgba(250,204,21,0.9),
+    0 0 50px rgba(249,115,22,0.8);
+}
+
+@keyframes captureGlow{
+
+    0%{
+        box-shadow:
+        0 0 10px rgba(250,204,21,0.5),
+        0 0 20px rgba(249,115,22,0.4);
+    }
+
+    100%{
+        box-shadow:
+        0 0 25px rgba(250,204,21,0.9),
+        0 0 45px rgba(249,115,22,0.7);
+    }
+
+}
+
+.effects button:nth-child(odd){
+    background:linear-gradient(135deg,#9333ea,#7c3aed);
+}
+
+.effects button:nth-child(odd):hover{
+    box-shadow:
+    0 10px 25px rgba(147,51,234,0.5);
+}
+
+.effects button:nth-child(3n){
+    background:linear-gradient(135deg,#ec4899,#db2777);
+}
+
+.effects button:nth-child(3n):hover{
+    box-shadow:
+    0 10px 25px rgba(236,72,153,0.5);
+}
+
+::-webkit-scrollbar{
+    width:10px;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#0ea5e9;
+    border-radius:20px;
+}
+
+@media(max-width:900px){
+
+    .header h1{
+        font-size:30px;
+    }
+
+    .effect-name{
+        font-size:20px;
+    }
+
+    .effects{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+}
+
+@media(max-width:500px){
+
+    .effects{
+        grid-template-columns:1fr;
+    }
+
+    .header{
+        padding:20px;
+    }
+
+    .header h1{
+        font-size:24px;
+    }
+
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+    <div class="header">
+        <h1>ULTIMATE FUN CAMERA</h1>
+        <p>Funny Face • Cartoon • Neon • Mirror • RGB • Glitch</p>
+    </div>
+
+    <div class="camera-container">
+        <video id="video" autoplay playsinline></video>
+        <canvas id="canvas"></canvas>
+    </div>
+
+    <div class="controls">
+
+        <div class="effect-name" id="effectText">
+            Current Effect : Normal
+        </div>
+
+        <div class="effects">
+
+            <button onclick="setEffect('normal')">Normal</button>
+            <button onclick="setEffect('grayscale')">Black White</button>
+            <button onclick="setEffect('invert')">Alien</button>
+            <button onclick="setEffect('cartoon')">Cartoon</button>
+            <button onclick="setEffect('sepia')">Vintage</button>
+            <button onclick="setEffect('pixel')">Pixel</button>
+            <button onclick="setEffect('neon')">Neon</button>
+            <button onclick="setEffect('mirror')">Mirror</button>
+            <button onclick="setEffect('blur')">Dream Blur</button>
+            <button onclick="setEffect('red')">Red Face</button>
+            <button onclick="setEffect('green')">Green Face</button>
+            <button onclick="setEffect('blue')">Blue Face</button>
+            <button onclick="setEffect('glitch')">Glitch</button>
+            <button onclick="setEffect('thermal')">Thermal</button>
+            <button onclick="setEffect('dark')">Dark Mode</button>
+            <button onclick="setEffect('bright')">Bright</button>
+            <button onclick="setEffect('cool')">Cool Tone</button>
+            <button onclick="setEffect('warm')">Warm Tone</button>
+            <button onclick="setEffect('rainbow')">Rainbow</button>
+            <button onclick="setEffect('edge')">Edge</button>
+            <button onclick="capture()" class="capture">Capture Photo</button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let currentEffect = "normal";
+
+navigator.mediaDevices.getUserMedia({
+    video:true,
+    audio:false
+})
+.then(stream=>{
+    video.srcObject = stream;
+})
+.catch(()=>{
+    alert("Camera Permission Denied");
+});
+
+video.addEventListener("loadedmetadata",()=>{
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    render();
+
+});
+
+function setEffect(effect){
+
+    currentEffect = effect;
+
+    document.getElementById("effectText").innerHTML =
+    "Current Effect : " + effect;
+
+}
+
+function render(){
+
+    requestAnimationFrame(render);
+
+    ctx.save();
+
+    if(currentEffect === "mirror"){
+
+        ctx.translate(canvas.width,0);
+        ctx.scale(-1,1);
+
+    }
+
+    ctx.drawImage(video,0,0,canvas.width,canvas.height);
+
+    ctx.restore();
+
+    let imageData = ctx.getImageData(0,0,canvas.width,canvas.height);
+
+    let d = imageData.data;
+
+    for(let i=0;i<d.length;i+=4){
+
+        let r=d[i];
+        let g=d[i+1];
+        let b=d[i+2];
+
+        if(currentEffect==="grayscale"){
+
+            let avg=(r+g+b)/3;
+            d[i]=avg;
+            d[i+1]=avg;
+            d[i+2]=avg;
+
+        }
+
+        else if(currentEffect==="invert"){
+
+            d[i]=255-r;
+            d[i+1]=255-g;
+            d[i+2]=255-b;
+
+        }
+
+        else if(currentEffect==="cartoon"){
+
+            d[i]=Math.floor(r/64)*64;
+            d[i+1]=Math.floor(g/64)*64;
+            d[i+2]=Math.floor(b/64)*64;
+
+        }
+
+        else if(currentEffect==="sepia"){
+
+            d[i]=(r*0.393)+(g*0.769)+(b*0.189);
+            d[i+1]=(r*0.349)+(g*0.686)+(b*0.168);
+            d[i+2]=(r*0.272)+(g*0.534)+(b*0.131);
+
+        }
+
+        else if(currentEffect==="neon"){
+
+            d[i]=Math.min(255,r*2);
+            d[i+1]=Math.min(255,g*0.5);
+            d[i+2]=Math.min(255,b*2);
+
+        }
+
+        else if(currentEffect==="red"){
+
+            d[i]=255;
+
+        }
+
+        else if(currentEffect==="green"){
+
+            d[i+1]=255;
+
+        }
+
+        else if(currentEffect==="blue"){
+
+            d[i+2]=255;
+
+        }
+
+        else if(currentEffect==="dark"){
+
+            d[i]=r*0.5;
+            d[i+1]=g*0.5;
+            d[i+2]=b*0.5;
+
+        }
+
+        else if(currentEffect==="bright"){
+
+            d[i]=Math.min(255,r+50);
+            d[i+1]=Math.min(255,g+50);
+            d[i+2]=Math.min(255,b+50);
+
+        }
+
+        else if(currentEffect==="cool"){
+
+            d[i+2]=Math.min(255,b+80);
+
+        }
+
+        else if(currentEffect==="warm"){
+
+            d[i]=Math.min(255,r+70);
+            d[i+1]=Math.min(255,g+20);
+
+        }
+
+        else if(currentEffect==="thermal"){
+
+            d[i]=r*2;
+            d[i+1]=g*0.5;
+            d[i+2]=255-b;
+
+        }
+
+        else if(currentEffect==="rainbow"){
+
+            d[i]=(r+i/50)%255;
+            d[i+1]=(g+i/70)%255;
+            d[i+2]=(b+i/90)%255;
+
+        }
+
+        else if(currentEffect==="edge"){
+
+            let avg=(r+g+b)/3;
+
+            if(avg>120){
+                d[i]=255;
+                d[i+1]=255;
+                d[i+2]=255;
+            }else{
+                d[i]=0;
+                d[i+1]=0;
+                d[i+2]=0;
+            }
+
+        }
+
+        else if(currentEffect==="glitch"){
+
+            d[i]=r+Math.random()*100;
+            d[i+1]=g-Math.random()*100;
+            d[i+2]=b+Math.random()*100;
+
+        }
+
+    }
+
+    ctx.putImageData(imageData,0,0);
+
+    if(currentEffect==="pixel"){
+
+        let size=10;
+
+        for(let y=0;y<canvas.height;y+=size){
+
+            for(let x=0;x<canvas.width;x+=size){
+
+                let pixel=ctx.getImageData(x,y,1,1).data;
+
+                ctx.fillStyle=`rgb(${pixel[0]},${pixel[1]},${pixel[2]})`;
+
+                ctx.fillRect(x,y,size,size);
+
+            }
+
+        }
+
+    }
+
+    if(currentEffect==="blur"){
+
+        ctx.globalAlpha=0.3;
+
+        for(let y=-3;y<=3;y++){
+
+            for(let x=-3;x<=3;x++){
+
+                ctx.drawImage(canvas,x,y);
+
+            }
+
+        }
+
+        ctx.globalAlpha=1;
+
+    }
+
+}
+
+function capture(){
+
+    let link=document.createElement("a");
+
+    link.download="fun-camera-photo.png";
+
+    link.href=canvas.toDataURL();
+
+    link.click();
+
+}
+
+</script>
+
+</body>
+</html>
